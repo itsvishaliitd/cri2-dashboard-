@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRI Dashboard - Fully Interactive</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Custom Slider Styling */
+        .cri-slider {
+            -webkit-appearance: none; width: 100%; height: 8px; background: #e2e8f0;
+            border-radius: 4px; outline: none; cursor: pointer;
+        }
+        
+        .cri-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+            background: #475569; border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin-top: -6px; transition: transform 0.1s;
+        }
+        .cri-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        /* Status Badge Colors */
+        .status-high { background-color: #22c55e; color: white; border-color: #22c55e; }
+        .status-med  { background-color: #eab308; color: white; border-color: #eab308; }
+        .status-low  { background-color: #ef4444; color: white; border-color: #ef4444; }
+        
+        /* Text Colors for Card Headers */
+        .text-high { color: #22c55e; border-color: #22c55e; }
+        .text-med  { color: #eab308; border-color: #eab308; }
+        .text-low  { color: #ef4444; border-color: #ef4444; }
+
+        /* Bar Colors */
+        .bg-high { background-color: #00b050; }
+        .bg-med  { background-color: #bfbf00; }
+        .bg-low  { background-color: #ff0000; }
+        .bg-empty { background-color: #e2e8f0; }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <nav class="bg-[#1e293b] text-white px-6 py-3 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-4">
+            <img src="logo.png" onerror="this.src='https://via.placeholder.com/40?text=LOGO'" alt="CRI Logo" class="h-10 w-auto object-contain">
+            <h1 class="text-xl font-bold tracking-wide">Climate Readiness Index (CRI)</h1>
+        </div>
+        <div class="flex gap-8 font-semibold text-sm tracking-wide">
+            <a href="#" class="hover:text-sky-400 transition">HOME</a>
+            <a href="#" class="text-sky-400 border-b-2 border-sky-400 pb-1">CRI</a>
+            <a href="#" class="hover:text-sky-400 transition">ABOUT</a>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+            <div class="flex items-center gap-2 bg-slate-700 rounded-full pr-3 pl-1 py-1">
+                <div class="w-7 h-7 rounded-full bg-slate-500 flex items-center justify-center text-xs font-bold">VS</div>
+                <span class="font-medium">Vishal Srivastava</span>
+            </div>
+            <button class="bg-red-600 hover:bg-red-700 px-4 py-1.5 rounded text-xs font-bold transition shadow-md">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex-grow p-4 max-w-[1600px] mx-auto w-full grid grid-cols-12 gap-5">
+
+        <aside class="col-span-12 md:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col gap-6 h-fit">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">Low carbon Transition Scenarios</label>
+                <div class="flex flex-col gap-2">
+                    <button class="bg-white border border-slate-200 text-slate-600 py-2 rounded text-xs font-bold hover:bg-slate-50 transition shadow-sm">BAU</button>
+                    <button class="bg-white border border-slate-200 text-slate-600 py-2 rounded text-xs font-bold hover:bg-slate-50 transition shadow-sm">AG</button>
+                    <button class="bg-[#0070c0] text-white border border-[#0070c0] py-2 rounded text-xs font-bold shadow-md hover:bg-[#0060a0]">NZ</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider">State</label>
+                <div class="relative">
+                    <select id="mainStateSelector" class="w-full appearance-none border border-slate-300 py-2 px-3 text-sm rounded focus:ring-2 focus:ring-sky-500 outline-none bg-white font-semibold text-slate-700 shadow-sm cursor-pointer">
+                        <option selected>Andhra Pradesh</option>
+                        <option>Uttar Pradesh</option>
+                        <option>Maharashtra</option>
+                        <option>Gujarat</option>
+                        <option>Odisha</option>
+                        <option>Madhya Pradesh</option>
+                        <option>Chhattisgarh</option>
+                        <option>West Bengal</option>
+                        <option>Rajasthan</option>
+                        <option>Tamil Nadu</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider flex justify-between items-center">
+                    LCP Scenario Timelines 
+                    <span class="text-red-500 cursor-help text-sm" title="Select Year">ⓘ</span>
+                </label>
+                <div class="flex flex-col gap-2">
+                    <button class="bg-white border border-slate-200 text-slate-600 py-2 rounded text-xs font-bold hover:bg-slate-50 transition shadow-sm">2030</button>
+                    <button class="bg-slate-100 border border-slate-300 text-slate-800 py-2 rounded text-xs font-bold shadow-inner">2050</button>
+                    <button class="bg-white border border-slate-200 text-slate-600 py-2 rounded text-xs font-bold hover:bg-slate-50 transition shadow-sm">2070</button>
+                </div>
+            </div>
+            <button class="w-full border border-slate-300 py-3 rounded font-bold text-xs bg-slate-50 hover:bg-slate-100 text-slate-700 transition shadow-sm uppercase tracking-wide">
+                Baseline CRI Score
+            </button>
+        </aside>
+
+        <main class="col-span-12 md:col-span-10 grid grid-cols-12 gap-5">
+
+            <div class="col-span-12 md:col-span-4 bg-[#eef2f6] rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-between p-4 relative overflow-hidden">
+                <div class="text-center w-full z-10 mt-2">
+                    <h2 id="gaugeTitle" class="text-3xl font-bold text-slate-700 flex items-center justify-center gap-2">
+                        Andhra Pradesh <span class="text-slate-400 text-xl cursor-pointer hover:rotate-180 transition duration-500">↻</span>
+                    </h2>
+                    <p class="text-[#0070c0] font-bold text-sm mt-1">Net Zero (NZ) Scenario</p>
+                </div>
+                <div id="gaugeBadge" class="status-high px-8 py-1.5 rounded-full font-bold text-sm shadow-md transition-colors duration-300 mt-4 z-10">
+                    High
+                </div>
+                <div id="gaugeChart" class="w-full flex justify-center items-center" style="min-height: 200px;"></div>
+                <div class="bg-[#1e293b] text-white px-10 py-2 rounded-lg text-sm font-bold shadow-lg mb-2 z-10">
+                    Climate Readiness Index
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-8 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                    <h3 class="font-bold text-slate-800 text-lg">Sub-national Rankings</h3>
+                    <div class="flex gap-3">
+                        <select id="chartIndexSelect" class="border border-slate-300 rounded text-xs py-1.5 px-3 bg-slate-50 font-bold text-slate-600 focus:ring-1 focus:ring-sky-500 outline-none cursor-pointer">
+                            <option value="Systemic Readiness Index">Systemic Readiness</option>
+                            <option value="Financial Readiness Index">Financial Readiness</option>
+                            <option value="Technology Readiness Index" selected>Technology Readiness</option>
+                        </select>
+                        <select id="chartScenarioSelect" class="border border-slate-300 rounded text-xs py-1.5 px-3 bg-slate-50 font-bold text-slate-600 focus:ring-1 focus:ring-sky-500 outline-none cursor-pointer">
+                            <option value="Business-As-Usual" selected>BAU</option>
+                            <option value="Accelerated Growth">Accelerated Growth</option>
+                            <option value="Net Zero">Net Zero</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="rankingChart" class="w-full h-[300px]"></div>
+            </div>
+
+            <div class="col-span-12 md:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 card-container" id="card-system">
+                <div id="badge-system" class="border-2 text-center font-bold rounded px-6 py-1 mb-3 mx-auto w-fit bg-white shadow-sm text-sm text-high transition-colors">High</div>
+                
+                <div id="bars-system" class="flex gap-1 mb-5 h-4 justify-center">
+                    </div>
+                
+                <div class="bg-[#1f4e78] text-white text-center py-2 text-xs font-bold rounded mb-6 shadow-md">System Readiness Index</div>
+                <div class="space-y-6 px-1">
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Policy Reliability</div>
+                    <input type="range" class="cri-slider w-full slider-system" min="0" max="100" value="80"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">RPO Trajectory</div>
+                    <input type="range" class="cri-slider w-full slider-system" min="0" max="100" value="85"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Future Capacity Planning</div>
+                    <input type="range" class="cri-slider w-full slider-system" min="0" max="100" value="70"></div>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 card-container" id="card-finance">
+                <div id="badge-finance" class="border-2 text-center font-bold rounded px-6 py-1 mb-3 mx-auto w-fit bg-white shadow-sm text-sm text-med transition-colors">Medium</div>
+                <div id="bars-finance" class="flex gap-1 mb-5 h-4 justify-center"></div>
+                <div class="bg-[#1f4e78] text-white text-center py-2 text-xs font-bold rounded mb-6 shadow-md">Financial Readiness Index</div>
+                <div class="space-y-6 px-1">
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">State RE finance</div>
+                    <input type="range" class="cri-slider w-full slider-finance" min="0" max="100" value="50"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Central financial assistance</div>
+                    <input type="range" class="cri-slider w-full slider-finance" min="0" max="100" value="60"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Fossil fuel subsidy</div>
+                    <input type="range" class="cri-slider w-full slider-finance" min="0" max="100" value="50"></div>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 card-container" id="card-tech">
+                <div id="badge-tech" class="border-2 text-center font-bold rounded px-6 py-1 mb-3 mx-auto w-fit bg-white shadow-sm text-sm text-low transition-colors">Low</div>
+                <div id="bars-tech" class="flex gap-1 mb-5 h-4 justify-center"></div>
+                <div class="bg-[#1f4e78] text-white text-center py-2 text-xs font-bold rounded mb-6 shadow-md">Technology Readiness Index</div>
+                <div class="space-y-6 px-1">
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Solar Capacity / MW demand</div>
+                    <input type="range" class="cri-slider w-full slider-tech" min="0" max="100" value="25"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Capacity utilisation</div>
+                    <input type="range" class="cri-slider w-full slider-tech" min="0" max="100" value="30"></div>
+                    <div><div class="text-[11px] font-bold text-slate-600 mb-2 text-center uppercase tracking-wide">Skilled workforce availability</div>
+                    <input type="range" class="cri-slider w-full slider-tech" min="0" max="100" value="40"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-6 px-10 flex flex-wrap justify-between items-center text-xs text-slate-500">
+        <div>
+            <p class="font-semibold mb-1">© 2026 IPE Global | Developed by IPE Global Centre for Knowledge and Development</p>
+            <p>Email: <a href="mailto:ccs@ipeglobal.com" class="text-sky-600 hover:underline">ccs@ipeglobal.com</a></p>
+        </div>
+        <div class="flex items-center gap-10">
+            <img src="ckd.png" onerror="this.src='https://via.placeholder.com/120x50?text=CKD+Logo'" alt="CKD Logo" class="h-10 object-contain">
+            <img src="ipe.png" onerror="this.src='https://via.placeholder.com/140x50?text=IPE+Global'" alt="IPE Global Logo" class="h-10 object-contain">
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. GAUGE CHART ---
+        var gaugeOptions = {
+            series: [53],
+            chart: { type: 'radialBar', height: 320, offsetY: 0, sparkline: { enabled: true } },
+            plotOptions: {
+                radialBar: {
+                    startAngle: -90, endAngle: 90,
+                    track: { background: "#e2e8f0", strokeWidth: '97%', margin: 5 },
+                    dataLabels: { name: { show: false }, value: { offsetY: -30, fontSize: '40px', fontWeight: 'bold', color: '#1e293b' } }
+                }
+            },
+            fill: { type: 'gradient', gradient: { shade: 'light', shadeIntensity: 0.3, inverseColors: false, opacityFrom: 1, opacityTo: 1, stops: [0, 50, 53, 91] } },
+            colors: ['#22c55e'], 
+        };
+        var gaugeChart = new ApexCharts(document.querySelector("#gaugeChart"), gaugeOptions);
+        gaugeChart.render();
+
+
+        // --- 2. CARD LOGIC (BARS + BADGES + SLIDERS) ---
+        // Helper to determine status based on value
+        function getStatus(value) {
+            if (value >= 66) return { text: "High", colorClass: "text-high", bgClass: "bg-high", borderClass: "border-green-500", hex: "#22c55e" };
+            if (value >= 33) return { text: "Medium", colorClass: "text-med", bgClass: "bg-med", borderClass: "border-yellow-500", hex: "#eab308" };
+            return { text: "Low", colorClass: "text-low", bgClass: "bg-low", borderClass: "border-red-500", hex: "#ef4444" };
+        }
+
+        // Function to update a specific card
+        function updateCard(type) {
+            const sliders = document.querySelectorAll(`.slider-${type}`);
+            let total = 0;
+            
+            sliders.forEach(slider => {
+                total += parseInt(slider.value);
+                // Slider Fill Gradient
+                const val = slider.value;
+                const status = getStatus(val); 
+                slider.style.background = `linear-gradient(to right, ${status.hex} 0%, ${status.hex} ${val}%, #cbd5e1 ${val}%, #cbd5e1 100%)`;
+            });
+
+            const avg = Math.round(total / sliders.length);
+            const status = getStatus(avg);
+
+            // 1. Update Badge
+            const badge = document.getElementById(`badge-${type}`);
+            badge.innerText = status.text;
+            badge.className = `border-2 text-center font-bold rounded px-6 py-1 mb-3 mx-auto w-fit bg-white shadow-sm text-sm transition-colors ${status.colorClass}`;
+            
+            // 2. Update Bars (10 Bars total)
+            const barsContainer = document.getElementById(`bars-${type}`);
+            barsContainer.innerHTML = ''; // Clear existing
+            
+            const barsToFill = Math.ceil(avg / 10); // e.g. 75 -> 8 bars
+            
+            for (let i = 1; i <= 10; i++) {
+                const bar = document.createElement('div');
+                // Styling the bar
+                let bgClass = (i <= barsToFill) ? status.bgClass : 'bg-empty';
+                bar.className = `w-3 rounded-[2px] transition-colors duration-200 ${bgClass}`;
+                bar.style.height = "16px"; // Height of bar
+                barsContainer.appendChild(bar);
+            }
+        }
+
+        // Global Update Function
+        function updateAll() {
+            // Update individual cards
+            updateCard('system');
+            updateCard('finance');
+            updateCard('tech');
+
+            // Update Main Gauge (Average of all sliders)
+            const allSliders = document.querySelectorAll('.cri-slider');
+            let globalTotal = 0;
+            allSliders.forEach(s => globalTotal += parseInt(s.value));
+            const globalAvg = Math.round(globalTotal / allSliders.length);
+            
+            const globalStatus = getStatus(globalAvg);
+            
+            // Update Gauge Badge
+            const gBadge = document.getElementById('gaugeBadge');
+            gBadge.innerText = globalStatus.text;
+            gBadge.className = `px-8 py-1.5 rounded-full font-bold text-sm shadow-md transition-colors duration-300 mt-4 z-10 text-white ${globalStatus.bgClass.replace('bg-', 'status-')}`;
+
+            // Update Gauge Chart
+            gaugeChart.updateOptions({ colors: [globalStatus.hex] });
+            gaugeChart.updateSeries([globalAvg]);
+        }
+
+        // Add Event Listeners
+        document.querySelectorAll('.cri-slider').forEach(s => {
+            s.addEventListener('input', updateAll);
+        });
+
+        // Initial Run
+        updateAll();
+
+
+        // --- 3. OTHER UI LOGIC ---
+        const stateSelector = document.getElementById('mainStateSelector');
+        const gaugeTitle = document.getElementById('gaugeTitle');
+        stateSelector.addEventListener('change', function() {
+            gaugeTitle.innerHTML = this.value + ' <span class="text-slate-400 text-xl cursor-pointer hover:rotate-180 transition duration-500">↻</span>';
+        });
+
+
+        // --- 4. RANKING CHART (Unchanged) ---
+        const statesList = ["UP", "MH", "GJ", "OD", "AP", "MP", "CG", "WB", "RJ", "TN"];
+        const fullStates = ["Uttar Pradesh", "Maharashtra", "Gujarat", "Odisha", "Andhra Pradesh", "Madhya Pradesh", "Chhattisgarh", "West Bengal", "Rajasthan", "Tamil Nadu"];
+        const allData = {
+            "Systemic Readiness Index": {
+                "Business-As-Usual": {"Uttar Pradesh": [8, 7, 7], "Maharashtra": [2, 2, 2], "Gujarat": [4, 3, 3], "Odisha": [3, 4, 4], "Andhra Pradesh": [7, 8, 8], "Madhya Pradesh": [5, 6, 5], "Chhattisgarh": [9, 10, 10], "West Bengal": [10, 9, 9], "Rajasthan": [1, 1, 1], "Tamil Nadu": [6, 5, 6]},
+                "Accelerated Growth": {"Uttar Pradesh": [7, 6, 6], "Maharashtra": [5, 7, 5], "Gujarat": [3, 2, 2], "Odisha": [4, 8, 8], "Andhra Pradesh": [8, 10, 10], "Madhya Pradesh": [2, 3, 4], "Chhattisgarh": [9, 9, 9], "West Bengal": [10, 5, 7], "Rajasthan": [1, 1, 1], "Tamil Nadu": [6, 4, 3]},
+                "Net Zero": {"Uttar Pradesh": [7, 6, 5], "Maharashtra": [2, 1, 3], "Gujarat": [4, 5, 6], "Odisha": [3, 4, 4], "Andhra Pradesh": [10, 10, 9], "Madhya Pradesh": [5, 3, 1], "Chhattisgarh": [8, 9, 10], "West Bengal": [9, 7, 8], "Rajasthan": [1, 2, 2], "Tamil Nadu": [6, 8, 7]}
+            },
+            "Financial Readiness Index": {
+                "Business-As-Usual": {"Uttar Pradesh": [7, 6, 6], "Maharashtra": [8, 7, 7], "Gujarat": [2, 2, 2], "Odisha": [5, 5, 5], "Andhra Pradesh": [1, 1, 1], "Madhya Pradesh": [6, 9, 10], "Chhattisgarh": [9, 10, 9], "West Bengal": [10, 8, 8], "Rajasthan": [3, 3, 3], "Tamil Nadu": [4, 4, 4]},
+                "Accelerated Growth": {"Uttar Pradesh": [8, 6, 6], "Maharashtra": [9, 7, 7], "Gujarat": [2, 2, 2], "Odisha": [7, 5, 5], "Andhra Pradesh": [1, 1, 1], "Madhya Pradesh": [5, 9, 9], "Chhattisgarh": [6, 8, 8], "West Bengal": [10, 10, 10], "Rajasthan": [3, 3, 3], "Tamil Nadu": [4, 4, 4]},
+                "Net Zero": {"Uttar Pradesh": [3, 3, 3], "Maharashtra": [4, 9, 9], "Gujarat": [2, 4, 5], "Odisha": [7, 7, 7], "Andhra Pradesh": [1, 1, 1], "Madhya Pradesh": [8, 5, 4], "Chhattisgarh": [9, 2, 2], "West Bengal": [10, 10, 10], "Rajasthan": [5, 6, 6], "Tamil Nadu": [6, 8, 8]}
+            },
+            "Technology Readiness Index": {
+                "Business-As-Usual": {"Uttar Pradesh": [9, 9, 9], "Maharashtra": [5, 6, 6], "Gujarat": [3, 5, 5], "Odisha": [8, 7, 7], "Andhra Pradesh": [7, 8, 8], "Madhya Pradesh": [2, 2, 2], "Chhattisgarh": [6, 4, 4], "West Bengal": [10, 10, 10], "Rajasthan": [1, 1, 1], "Tamil Nadu": [4, 3, 3]},
+                "Accelerated Growth": {"Uttar Pradesh": [9, 9, 9], "Maharashtra": [5, 6, 6], "Gujarat": [3, 5, 5], "Odisha": [8, 7, 7], "Andhra Pradesh": [7, 8, 8], "Madhya Pradesh": [2, 2, 2], "Chhattisgarh": [6, 4, 4], "West Bengal": [10, 10, 10], "Rajasthan": [1, 1, 1], "Tamil Nadu": [4, 3, 3]},
+                "Net Zero": {"Uttar Pradesh": [8, 8, 8], "Maharashtra": [3, 3, 3], "Gujarat": [2, 2, 2], "Odisha": [9, 9, 9], "Andhra Pradesh": [7, 7, 7], "Madhya Pradesh": [5, 5, 5], "Chhattisgarh": [6, 6, 6], "West Bengal": [10, 10, 10], "Rajasthan": [1, 1, 1], "Tamil Nadu": [4, 4, 4]}
+            }
+        };
+
+        var barChartInstance = null;
+        function updateRankingChart() {
+            const idx = document.getElementById('chartIndexSelect').value;
+            const scen = document.getElementById('chartScenarioSelect').value;
+            const dataset = allData[idx][scen];
+            
+            let d30 = [], d50 = [], d70 = [];
+            
+            fullStates.forEach(state => {
+                let ranks = dataset[state];
+                d30.push(11 - ranks[0]); d50.push(11 - ranks[1]); d70.push(11 - ranks[2]);
+            });
+
+            var options = {
+                series: [{ name: '2030', data: d30 }, { name: '2050', data: d50 }, { name: '2070', data: d70 }],
+                chart: { type: 'bar', height: 300, toolbar: { show: false } },
+                plotOptions: { bar: { horizontal: false, columnWidth: '55%', endingShape: 'rounded' } },
+                dataLabels: { enabled: false },
+                stroke: { show: true, width: 2, colors: ['transparent'] },
+                xaxis: { categories: statesList, labels: { style: { fontSize: '11px', fontWeight: 'bold', colors: '#64748b' } } },
+                yaxis: { title: { text: 'Rank (Higher Bar = Better Rank)', style: { fontSize: '11px' } }, labels: { formatter: function(val) { return 11 - val; } }, min: 0, max: 11, tickAmount: 11 },
+                fill: { opacity: 1 },
+                colors: ['#94a3b8', '#475569', '#1e293b'], 
+                tooltip: { x: { formatter: function(val, { dataPointIndex }) { return fullStates[dataPointIndex]; } }, y: { formatter: function(val) { return "Rank " + (11 - val); } } },
+                grid: { borderColor: '#f1f5f9' },
+                legend: { position: 'bottom', markers: { radius: 12 } }
+            };
+
+            if (barChartInstance) { barChartInstance.destroy(); }
+            barChartInstance = new ApexCharts(document.querySelector("#rankingChart"), options);
+            barChartInstance.render();
+        }
+
+        document.getElementById('chartIndexSelect').addEventListener('change', updateRankingChart);
+        document.getElementById('chartScenarioSelect').addEventListener('change', updateRankingChart);
+        updateRankingChart();
+    </script>
+</body>
+</html>
